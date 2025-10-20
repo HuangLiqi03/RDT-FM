@@ -38,7 +38,7 @@ class HDF5VLADataset:
     """
     def __init__(self):
         # The name of your dataset
-        self.DATASET_NAME = "agilex"
+        self.DATASET_NAME = "maniskill_dataset"
 
         self.data_dir = "data/datasets/rdt-ft-data/demo_1k"
         self.tasks = os.listdir(self.data_dir)
@@ -131,7 +131,8 @@ class HDF5VLADataset:
         num_steps = len(self.action[index])
         step_index = np.random.randint(0, num_steps)
         task_index = index // self.num_episode_per_task
-        language = self.task2lang[self.tasks[task_index]]
+        #language = self.task2lang[self.tasks[task_index]]
+        language = self.data_dir + '/' + self.tasks[task_index] + '/lang_embed_0.pt'
         task_inner_index = index % self.num_episode_per_task
         # Skip these episodes since in the eef version dataset they are invalid.
         if self.tasks[task_index] == 'PegInsertionSide-v1' and task_inner_index > 400:

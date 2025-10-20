@@ -19,7 +19,7 @@ dataset:
   # read by the consumer with new data
 
   # The path to the buffer (at least 400GB)
-  buf_path: /path/to/buffer
+  buf_path: /hard_data/user_dataset/huangliqi_dataset/RDT/buffer
   # The number of chunks in the buffer
   buf_num_chunks: 512
   # The number of samples (step rather than episode) in each chunk
@@ -48,9 +48,9 @@ model:
   state_token_dim: 128
   # Config for RDT structure
   rdt:
-    # 1B: num_head 32 hidden_size 2048
-    hidden_size: 2048
-    depth: 28
+    # 1B: num_head 32 hidden_size 2048 depth 28
+    hidden_size: 1024
+    depth: 14
     num_heads: 32
     cond_pos_embed_type: multimodal 
   # For noise scheduler

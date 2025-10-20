@@ -123,7 +123,7 @@ class RDT(nn.Module):
         # Move all the params to given data type:
         self.to(self.dtype)
 
-    def forward(self, x, freq, t, lang_c, img_c, lang_mask=None, img_mask=None):
+    def forward(self, x, freq, t, lang_c, img_c, lang_mask=None, img_mask=None):    
         """
         Forward pass of RDT.
         

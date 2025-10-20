@@ -79,7 +79,7 @@ def train(args, logger):
 
     logging_dir = Path(args.output_dir, args.logging_dir)
 
-    accelerator_project_config = ProjectConfiguration(total_limit=args.checkpoints_total_limit)
+    accelerator_project_config = ProjectConfiguration(total_limit=args.checkpoints_total_limit)#最多保存多少个checkpoint，会传给accelerator
     accelerator = Accelerator(
         deepspeed_plugin=DeepSpeedPlugin(
             hf_ds_config=args.deepspeed
@@ -102,7 +102,7 @@ def train(args, logger):
         level=logging.INFO,
     )
     logger.info(accelerator.state, main_process_only=False)
-    if accelerator.is_local_main_process:
+    if accelerator.is_local_main_process:#主GPU显示信息 其他只显示错误
         transformers.utils.logging.set_verbosity_warning()
         diffusers.utils.logging.set_verbosity_info()
     else:
@@ -140,7 +140,6 @@ def train(args, logger):
 
     vision_encoder = SiglipVisionTower(vision_tower=args.pretrained_vision_encoder_name_or_path, args=None)
     image_processor = vision_encoder.image_processor
-
     # Load from a pretrained checkpoint
     if (
         args.pretrained_model_name_or_path is not None
@@ -294,7 +293,7 @@ def train(args, logger):
         args.max_train_steps = args.num_train_epochs * num_update_steps_per_epoch
         overrode_max_train_steps = True
 
-    lr_scheduler = get_scheduler(
+    lr_scheduler = get_scheduler(#学习率控制
         args.lr_scheduler,
         optimizer=optimizer,
         num_warmup_steps=args.lr_warmup_steps * args.gradient_accumulation_steps,
@@ -326,7 +325,7 @@ def train(args, logger):
     # We need to initialize the trackers we use, and also store our configuration.
     # The trackers initializes automatically on the main process.
     if accelerator.is_main_process:
-        accelerator.init_trackers("roboticDiffusionTransformer", config=vars(args))
+        accelerator.init_trackers("roboticDiffusionTransformer", config=vars(args))#如wandb初始化
 
     # Train!
     total_batch_size = args.train_batch_size * accelerator.num_processes * args.gradient_accumulation_steps
@@ -401,7 +400,7 @@ def train(args, logger):
         
         # Forward and backward...
         for batch in train_dataloader:
-            with accelerator.accumulate(rdt):
+            with accelerator.accumulate(rdt):#管理梯度累计
                 images = batch["images"].to(dtype=weight_dtype)
                 states = batch["states"].to(dtype=weight_dtype) # (B, T, D_a)
                 # We only use the last state as input
@@ -410,7 +409,7 @@ def train(args, logger):
                 state_elem_mask = batch["state_elem_mask"].to(dtype=weight_dtype)
                 ctrl_freqs = batch["ctrl_freqs"]
                     
-                with torch.no_grad():
+                with torch.no_grad():#图像与文本嵌入
                     batch_size, _, C, H, W = images.shape
                     image_embeds = vision_encoder(images.reshape(-1, C, H, W)).detach()
                     image_embeds = image_embeds.reshape((batch_size, -1, vision_encoder.hidden_size))
@@ -423,7 +422,7 @@ def train(args, logger):
                             attention_mask=lang_attn_mask
                         )["last_hidden_state"].detach()
                 
-                state_elem_mask = state_elem_mask.unsqueeze(1)
+                state_elem_mask = state_elem_mask.unsqueeze(1)#变成12 1 128
                 loss = rdt(
                     lang_tokens=text_embeds,
                     lang_attn_mask=lang_attn_mask,

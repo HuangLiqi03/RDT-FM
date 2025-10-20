@@ -1,15 +1,15 @@
 export NCCL_IB_HCA=mlx5_0:1,mlx5_1:1,mlx5_2:1,mlx5_3:1,mlx5_4:1,mlx5_7:1,mlx5_8:1,mlx5_9:1
-export NCCL_IB_DISABLE=0
-export NCCL_SOCKET_IFNAME=bond0
+export NCCL_IB_DISABLE=1
+export NCCL_SOCKET_IFNAME=lo
 export NCCL_DEBUG=INFO
 export NCCL_NVLS_ENABLE=0
 
 export TEXT_ENCODER_NAME="google/t5-v1_1-xxl"
 export VISION_ENCODER_NAME="google/siglip-so400m-patch14-384"
-export OUTPUT_DIR="./checkpoints/rdt-finetune-1b-sim"
+export OUTPUT_DIR="/hard_data/user_dataset/huangliqi_dataset/checkpoints/rdt-finetune-170m-bs24"
 export CFLAGS="-I/usr/include"
 export LDFLAGS="-L/usr/lib/x86_64-linux-gnu"
-export CUTLASS_PATH="/data/lingxuan/cutlass"
+export CUTLASS_PATH="/data/huangliqi/cutlass"
 
 export WANDB_PROJECT="robotic_diffusion_transformer"
 
@@ -23,15 +23,14 @@ fi
 # accelerate launch main.py \
 #     --deepspeed="./configs/zero2.json" \
 #     ...
-
+export CUDA_VISIBLE_DEVICES=2,3
 accelerate launch main.py \
     --deepspeed="./configs/zero2.json" \
-    --pretrained_model_name_or_path="robotics-diffusion-transformer/rdt-1b" \
     --pretrained_text_encoder_name_or_path=$TEXT_ENCODER_NAME \
     --pretrained_vision_encoder_name_or_path=$VISION_ENCODER_NAME \
     --output_dir=$OUTPUT_DIR \
-    --train_batch_size=24 \
-    --sample_batch_size=32 \
+    --train_batch_size=12 \
+    --sample_batch_size=8 \
     --max_train_steps=400000 \
     --checkpointing_period=10000 \
     --sample_period=500 \
@@ -44,5 +43,7 @@ accelerate launch main.py \
     --dataset_type="finetune" \
     --state_noise_snr=40 \
     --load_from_hdf5 \
-    --report_to=wandb
+    --report_to=wandb \
+    --precomp_lang_embed \
+
 

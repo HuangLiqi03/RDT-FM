@@ -123,6 +123,9 @@ class RoboticDiffusionTransformerModel(object):
         if filename.endswith('.pt'):
             checkpoint =  torch.load(pretrained)
             self.policy.load_state_dict(checkpoint["module"])
+        elif filename.endswith('.bin'):
+            checkpoint =  torch.load(pretrained)
+            self.policy.load_state_dict(checkpoint)
         elif filename.endswith('.safetensors'):
             from safetensors.torch import load_model
             load_model(self.policy, pretrained)

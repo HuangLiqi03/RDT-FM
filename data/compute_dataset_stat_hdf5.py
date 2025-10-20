@@ -9,7 +9,7 @@ import argparse
 import numpy as np
 from tqdm import tqdm
 
-from data.hdf5_vla_dataset import HDF5VLADataset
+from data.hdf5_maniskill_dataset import HDF5VLADataset
 
 
 def process_hdf5_dataset(vla_dataset):
@@ -24,7 +24,7 @@ def process_hdf5_dataset(vla_dataset):
     state_max = None
     state_min = None
     for i in tqdm(range(len(vla_dataset))):
-        episode = vla_dataset.get_item(i, state_only=True)
+        episode = vla_dataset.get_item(i)
         episode_cnt += 1
         
         states = episode['state']

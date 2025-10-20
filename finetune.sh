@@ -11,7 +11,7 @@ export CFLAGS="-I/usr/include"
 export LDFLAGS="-L/usr/lib/x86_64-linux-gnu"
 export CUTLASS_PATH="/path/to/cutlass"
 
-export WANDB_PROJECT="robotics_diffusion_transformer"
+export WANDB_PROJECT="RDT_FM"
 
 if [ ! -d "$OUTPUT_DIR" ]; then
     mkdir "$OUTPUT_DIR"
